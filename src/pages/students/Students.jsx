@@ -258,7 +258,7 @@ export default function Students() {
       </div>
 
       {/* Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px', marginBottom: '20px' }}>
+      <div className="admin-stat-grid" style={{ marginBottom: '20px' }}>
         {[
           { label: 'إجمالي الطلاب',   value: counts.all,      bg: '#e6f1fb', color: '#185fa5', icon: 'ti-users'       },
           { label: 'مقبولون',         value: counts.approved, bg: '#e1f5ee', color: '#0f6e56', icon: 'ti-check'       },
@@ -280,7 +280,7 @@ export default function Students() {
       {/* Tabs + Search */}
       <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', overflow: 'hidden' }}>
         <div style={{ padding: '12px 16px', borderBottom: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', gap: '4px' }}>
+          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
             {tabs.map(tab => (
               <button key={tab.key} onClick={() => setFilter(tab.key)} style={{
                 padding: '6px 14px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: '500',
@@ -299,17 +299,12 @@ export default function Students() {
             {grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '0.5px solid #e5e7eb', borderRadius: '8px', padding: '7px 12px', minWidth: '220px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '0.5px solid #e5e7eb', borderRadius: '8px', padding: '7px 12px', minWidth: '160px', flex: 1 }}>
             <i className="ti ti-search" style={{ color: '#9ca3af', fontSize: '15px' }} aria-hidden="true" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="بحث عن طالب..."
               style={{ border: 'none', outline: 'none', fontSize: '13px', textAlign: 'right', background: 'transparent', width: '100%' }} />
           </div>
-        </div>
-
-        {/* Table Header */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1fr 1.2fr 1fr 150px', padding: '10px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280' }}>
-          <span>الطالب</span><span>ولي الأمر</span><span>المرحلة</span><span>الحالة</span><span style={{ textAlign: 'center' }}>إجراءات</span>
         </div>
 
         {loading ? (
@@ -320,67 +315,74 @@ export default function Students() {
             لا يوجد طلاب
           </div>
         ) : (
-          filtered.map((st, i) => (
-            <div key={st.id}
-              style={{ display: 'grid', gridTemplateColumns: '1.8fr 1fr 1.2fr 1fr 150px', padding: '12px 16px', alignItems: 'center', borderBottom: i < filtered.length - 1 ? '0.5px solid #f3f4f6' : 'none' }}
-              onMouseEnter={e => e.currentTarget.style.background = '#fafafa'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: color(i), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '12px', fontWeight: '600', flexShrink: 0 }}>
-                  {initials(st.name)}
-                </div>
-                <div>
-                  <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111' }}>{st.name}</p>
-                  {st.health_condition && (
-                    <p style={{ margin: 0, fontSize: '10px', color: '#a32d2d', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <i className="ti ti-heart-rate-monitor" style={{ fontSize: '11px' }} aria-hidden="true" /> {st.health_condition}
-                    </p>
-                  )}
-                </div>
+          <div className="admin-table-scroll">
+            <div className="admin-table-min-wide">
+              <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1fr 1.2fr 1fr 150px', padding: '10px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280' }}>
+                <span>الطالب</span><span>ولي الأمر</span><span>المرحلة</span><span>الحالة</span><span style={{ textAlign: 'center' }}>إجراءات</span>
               </div>
+              {filtered.map((st, i) => (
+                <div key={st.id}
+                  style={{ display: 'grid', gridTemplateColumns: '1.8fr 1fr 1.2fr 1fr 150px', padding: '12px 16px', alignItems: 'center', borderBottom: i < filtered.length - 1 ? '0.5px solid #f3f4f6' : 'none' }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#fafafa'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
 
-              <span style={{ fontSize: '12px', color: '#6b7280' }}>{st.parent?.name ?? '—'}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: color(i), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '12px', fontWeight: '600', flexShrink: 0 }}>
+                      {initials(st.name)}
+                    </div>
+                    <div>
+                      <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111' }}>{st.name}</p>
+                      {st.health_condition && (
+                        <p style={{ margin: 0, fontSize: '10px', color: '#a32d2d', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <i className="ti ti-heart-rate-monitor" style={{ fontSize: '11px' }} aria-hidden="true" /> {st.health_condition}
+                        </p>
+                      )}
+                    </div>
+                  </div>
 
-              <select
-                value={st.grade_id ?? ''}
-                disabled={assigning === st.id}
-                onChange={e => handleAssignGrade(st.id, e.target.value)}
-                style={{ fontSize: '12px', border: '0.5px solid #e5e7eb', borderRadius: '7px', padding: '5px 8px', background: st.grade_id ? '#f0f9f5' : '#fafafa', color: st.grade_id ? '#0f6e56' : '#9ca3af', cursor: 'pointer', outline: 'none' }}>
-                <option value="">— غير محدد —</option>
-                {grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+                  <span style={{ fontSize: '12px', color: '#6b7280' }}>{st.parent?.name ?? '—'}</span>
 
-              <span>
-                <span style={{ ...STATUS[st.status], padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
-                  {STATUS[st.status]?.label}
-                </span>
-              </span>
+                  <select
+                    value={st.grade_id ?? ''}
+                    disabled={assigning === st.id}
+                    onChange={e => handleAssignGrade(st.id, e.target.value)}
+                    style={{ fontSize: '12px', border: '0.5px solid #e5e7eb', borderRadius: '7px', padding: '5px 8px', background: st.grade_id ? '#f0f9f5' : '#fafafa', color: st.grade_id ? '#0f6e56' : '#9ca3af', cursor: 'pointer', outline: 'none' }}>
+                    <option value="">— غير محدد —</option>
+                    {grades.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                  </select>
 
-              <div style={{ display: 'flex', gap: '5px', justifyContent: 'center' }}>
-                {st.status === 'pending' && (
-                  <>
-                    <button onClick={() => handleApprove(st.id)} disabled={acting === st.id}
-                      style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#e1f5ee', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0f6e56' }} title="قبول">
-                      <i className="ti ti-check" style={{ fontSize: '14px' }} aria-hidden="true" />
+                  <span>
+                    <span style={{ ...STATUS[st.status], padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
+                      {STATUS[st.status]?.label}
+                    </span>
+                  </span>
+
+                  <div style={{ display: 'flex', gap: '5px', justifyContent: 'center' }}>
+                    {st.status === 'pending' && (
+                      <>
+                        <button onClick={() => handleApprove(st.id)} disabled={acting === st.id}
+                          style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#e1f5ee', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#0f6e56' }} title="قبول">
+                          <i className="ti ti-check" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        </button>
+                        <button onClick={() => handleReject(st.id)} disabled={acting === st.id}
+                          style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#faeeda', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#854f0b' }} title="رفض">
+                          <i className="ti ti-x" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                    <button onClick={() => openEditModal(st)} disabled={acting === st.id}
+                      style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#e6f1fb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#185fa5' }} title="تعديل">
+                      <i className="ti ti-pencil" style={{ fontSize: '14px' }} aria-hidden="true" />
                     </button>
-                    <button onClick={() => handleReject(st.id)} disabled={acting === st.id}
-                      style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#faeeda', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#854f0b' }} title="رفض">
-                      <i className="ti ti-x" style={{ fontSize: '14px' }} aria-hidden="true" />
+                    <button onClick={() => handleDelete(st.id)} disabled={acting === st.id}
+                      style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }} title="حذف">
+                      <i className="ti ti-trash" style={{ fontSize: '14px' }} aria-hidden="true" />
                     </button>
-                  </>
-                )}
-                <button onClick={() => openEditModal(st)} disabled={acting === st.id}
-                  style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#e6f1fb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#185fa5' }} title="تعديل">
-                  <i className="ti ti-pencil" style={{ fontSize: '14px' }} aria-hidden="true" />
-                </button>
-                <button onClick={() => handleDelete(st.id)} disabled={acting === st.id}
-                  style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }} title="حذف">
-                  <i className="ti ti-trash" style={{ fontSize: '14px' }} aria-hidden="true" />
-                </button>
-              </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))
+          </div>
         )}
       </div>
 
@@ -484,19 +486,21 @@ export default function Students() {
                       <p style={{ fontSize: '13px', fontWeight: '600', color: '#111', marginBottom: '10px' }}>
                         معاينة ({importRows.length} طالب)
                       </p>
-                      <div style={{ border: '0.5px solid #e5e7eb', borderRadius: '10px', overflow: 'hidden', marginBottom: '16px', maxHeight: '260px', overflowY: 'auto' }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 0.8fr', padding: '8px 12px', background: '#f9fafb', fontSize: '11px', color: '#6b7280', position: 'sticky', top: 0 }}>
-                          <span>الطالب</span><span>المرحلة</span><span>ولي الأمر</span><span>البريد</span><span>الهاتف</span>
-                        </div>
-                        {importRows.map((row, i) => (
-                          <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 0.8fr', padding: '8px 12px', fontSize: '12px', borderTop: '0.5px solid #f3f4f6' }}>
-                            <span>{row.name || '—'}</span>
-                            <span>{row.grade_name || '—'}</span>
-                            <span>{row.parent_name || '—'}</span>
-                            <span style={{ fontSize: '11px' }}>{row.parent_email || '—'}</span>
-                            <span>{row.parent_phone || '—'}</span>
+                      <div style={{ border: '0.5px solid #e5e7eb', borderRadius: '10px', marginBottom: '16px', maxHeight: '260px', overflow: 'auto' }} className="admin-table-scroll">
+                        <div className="admin-table-min">
+                          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 0.8fr', padding: '8px 12px', background: '#f9fafb', fontSize: '11px', color: '#6b7280', position: 'sticky', top: 0 }}>
+                            <span>الطالب</span><span>المرحلة</span><span>ولي الأمر</span><span>البريد</span><span>الهاتف</span>
                           </div>
-                        ))}
+                          {importRows.map((row, i) => (
+                            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr 0.8fr', padding: '8px 12px', fontSize: '12px', borderTop: '0.5px solid #f3f4f6' }}>
+                              <span>{row.name || '—'}</span>
+                              <span>{row.grade_name || '—'}</span>
+                              <span>{row.parent_name || '—'}</span>
+                              <span style={{ fontSize: '11px' }}>{row.parent_email || '—'}</span>
+                              <span>{row.parent_phone || '—'}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
 
                       <button onClick={handleConfirmImport} disabled={importing}

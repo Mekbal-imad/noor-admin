@@ -115,7 +115,7 @@ export default function Stats() {
 
       {/* Overview Cards */}
       {overview && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px', marginBottom: '20px' }}>
+        <div className="admin-stat-grid" style={{ marginBottom: '20px' }}>
           <StatCard label="إجمالي المراحل"   value={overview.total_grades}         icon="ti-layout-grid"  color="#185fa5" bg="#e6f1fb" />
           <StatCard label="إجمالي الطلاب"    value={overview.total_students}        icon="ti-users"        color="#0f6e56" bg="#e1f5ee" />
           <StatCard label="حصص منعقدة اليوم" value={overview.classes_held_today}   icon="ti-check"        color="#0f6e56" bg="#e1f5ee" sub={`${overview.classes_missed_today} لم تنعقد`} />
@@ -215,7 +215,7 @@ export default function Stats() {
               {/* Classes Held vs Missed */}
               <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', padding: '16px' }}>
                 <p style={{ fontSize: '14px', fontWeight: '600', color: '#111', marginBottom: '14px' }}>انعقاد الحصص</p>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                <div className="admin-stat-grid-3" style={{ gap: '10px' }}>
                   {[
                     { label: 'منعقدة',    value: gradeStats.classes.held,   color: '#0f6e56', bg: '#e1f5ee', icon: 'ti-check'     },
                     { label: 'لم تنعقد', value: gradeStats.classes.missed, color: '#a32d2d', bg: '#fcebeb', icon: 'ti-x'          },
@@ -244,7 +244,7 @@ export default function Stats() {
               {/* Memorization Stats */}
               <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', padding: '16px' }}>
                 <p style={{ fontSize: '14px', fontWeight: '600', color: '#111', marginBottom: '14px' }}>إحصائيات الحفظ</p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '10px', marginBottom: '12px' }}>
+                <div className="admin-stat-grid" style={{ gap: '10px', marginBottom: '12px' }}>
                   {[
                     { label: 'متوسط العلامة', value: `${gradeStats.memorization.avg_grade}/10`, color: '#0f6e56', bg: '#e1f5ee' },
                     { label: 'حفظ جديد',      value: gradeStats.memorization.memorization,      color: '#185fa5', bg: '#e6f1fb' },
@@ -264,49 +264,53 @@ export default function Stats() {
                 <div style={{ padding: '14px 16px', borderBottom: '0.5px solid #e5e7eb' }}>
                   <p style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: '#111' }}>تفاصيل الطلاب</p>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr 1fr 1.5fr', padding: '8px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280' }}>
-  <span>الطالب</span><span>نسبة الحضور</span><span>متوسط الحفظ</span><span>الحصص</span><span>حفظ جديد</span><span>آخر حفظ</span>
-</div>
                 {gradeStats.students.length === 0 ? (
                   <div style={{ padding: '30px', textAlign: 'center', color: '#9ca3af', fontSize: '13px' }}>لا يوجد طلاب</div>
                 ) : (
-                  gradeStats.students.map((st, i) => (
-                    <div key={st.id} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr 1fr 1.5fr', padding: '10px 16px', alignItems: 'center', borderBottom: i < gradeStats.students.length - 1 ? '0.5px solid #f3f4f6' : 'none', fontSize: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#1a6b5a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '10px', fontWeight: '600', flexShrink: 0 }}>
-                          {st.name?.split(' ').map(w => w[0]).join('').slice(0, 2)}
-                        </div>
-                        <span style={{ fontWeight: '500', color: '#111' }}>{st.name}</span>
+                  <div className="admin-table-scroll">
+                    <div className="admin-table-min-wide">
+                      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr 1fr 1.5fr', padding: '8px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280' }}>
+                        <span>الطالب</span><span>نسبة الحضور</span><span>متوسط الحفظ</span><span>الحصص</span><span>حفظ جديد</span><span>آخر حفظ</span>
                       </div>
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <div style={{ flex: 1, height: '6px', background: '#f3f4f6', borderRadius: '20px', overflow: 'hidden' }}>
-                            <div style={{ height: '100%', background: st.attendance_rate >= 75 ? '#1a6b5a' : st.attendance_rate >= 50 ? '#c9a227' : '#e05c5c', borderRadius: '20px', width: `${st.attendance_rate}%` }} />
+                      {gradeStats.students.map((st, i) => (
+                        <div key={st.id} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr 1fr 1fr 1fr 1.5fr', padding: '10px 16px', alignItems: 'center', borderBottom: i < gradeStats.students.length - 1 ? '0.5px solid #f3f4f6' : 'none', fontSize: '12px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#1a6b5a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '10px', fontWeight: '600', flexShrink: 0 }}>
+                              {st.name?.split(' ').map(w => w[0]).join('').slice(0, 2)}
+                            </div>
+                            <span style={{ fontWeight: '500', color: '#111' }}>{st.name}</span>
                           </div>
-                          <span style={{ fontSize: '11px', color: '#374151', minWidth: '30px' }}>{st.attendance_rate}%</span>
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <div style={{ flex: 1, height: '6px', background: '#f3f4f6', borderRadius: '20px', overflow: 'hidden' }}>
+                                <div style={{ height: '100%', background: st.attendance_rate >= 75 ? '#1a6b5a' : st.attendance_rate >= 50 ? '#c9a227' : '#e05c5c', borderRadius: '20px', width: `${st.attendance_rate}%` }} />
+                              </div>
+                              <span style={{ fontSize: '11px', color: '#374151', minWidth: '30px' }}>{st.attendance_rate}%</span>
+                            </div>
+                          </div>
+                          <span style={{ color: '#374151', fontWeight: '500' }}>{st.avg_grade}/10</span>
+                          <span style={{ color: '#6b7280' }}>{st.total_sessions}</span>
+                          <span style={{ color: '#374151', fontWeight: '500' }}>
+                            {st.memorization_count ?? 0}
+                          </span>
+                          <div>
+                            {st.last_memorization ? (
+                              <div>
+                                <p style={{ margin: 0, fontSize: '11px', fontWeight: '500', color: '#111' }}>
+                                  {st.last_memorization.from_surah} ({st.last_memorization.from_ayah}) ← {st.last_memorization.to_surah} ({st.last_memorization.to_ayah})
+                                </p>
+                                <p style={{ margin: 0, fontSize: '10px', color: '#9ca3af', marginTop: '2px' }}>
+                                  علامة: {st.last_memorization.grade}/10
+                                </p>
+                              </div>
+                            ) : (
+                              <span style={{ color: '#d1d5db', fontSize: '11px' }}>لا يوجد</span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <span style={{ color: '#374151', fontWeight: '500' }}>{st.avg_grade}/10</span>
-                      <span style={{ color: '#6b7280' }}>{st.total_sessions}</span>
-                      <span style={{ color: '#374151', fontWeight: '500' }}>
-  {st.memorization_count ?? 0}
-</span>
-                      <div>
-  {st.last_memorization ? (
-    <div>
-      <p style={{ margin: 0, fontSize: '11px', fontWeight: '500', color: '#111' }}>
-        {st.last_memorization.from_surah} ({st.last_memorization.from_ayah}) ← {st.last_memorization.to_surah} ({st.last_memorization.to_ayah})
-      </p>
-      <p style={{ margin: 0, fontSize: '10px', color: '#9ca3af', marginTop: '2px' }}>
-        علامة: {st.last_memorization.grade}/10
-      </p>
-    </div>
-  ) : (
-    <span style={{ color: '#d1d5db', fontSize: '11px' }}>لا يوجد</span>
-  )}
-</div>
+                      ))}
                     </div>
-                  ))
+                  </div>
                 )}
               </div>
             </div>

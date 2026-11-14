@@ -108,7 +108,7 @@ export default function GradeDetail() {
       </div>
 
       {/* Info Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '12px', marginBottom: '20px' }}>
+      <div className="admin-stat-grid-3" style={{ marginBottom: '20px' }}>
         {[
           { icon: 'ti-users',      label: 'الطلاب',  value: grade.students_count ?? 0, bg: '#e6f1fb', color: '#185fa5' },
           { icon: 'ti-book',       label: 'الحصص',   value: grade.classes_count  ?? 0, bg: '#e1f5ee', color: '#0f6e56' },
@@ -184,7 +184,7 @@ export default function GradeDetail() {
               لا توجد حصص بعد
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '12px' }}>
+            <div className="admin-grid-2">
               {grade.classes?.map(cls => (
                 <div key={cls.id} style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', padding: '16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
@@ -236,28 +236,32 @@ export default function GradeDetail() {
       {/* Students Tab */}
       {activeTab === 'students' && (
         <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', overflow: 'hidden' }}>
-          <div style={{ padding: '10px 16px', background: '#f9fafb', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', fontSize: '11px', color: '#6b7280', borderBottom: '0.5px solid #e5e7eb' }}>
-            <span>الطالب</span><span>ولي الأمر</span><span>الحالة</span>
-          </div>
           {grade.students?.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af' }}>لا يوجد طلاب في هذه المرحلة</div>
           ) : (
-            grade.students?.map((st, i) => (
-              <div key={st.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', padding: '10px 16px', alignItems: 'center', fontSize: '12px', borderBottom: i < grade.students.length - 1 ? '0.5px solid #f3f4f6' : 'none' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#1a6b5a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '600' }}>
-                    {st.name?.charAt(0)}
-                  </div>
-                  <span style={{ fontWeight: '500', color: '#111' }}>{st.name}</span>
+            <div className="admin-table-scroll">
+              <div className="admin-table-min">
+                <div style={{ padding: '10px 16px', background: '#f9fafb', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', fontSize: '11px', color: '#6b7280', borderBottom: '0.5px solid #e5e7eb' }}>
+                  <span>الطالب</span><span>ولي الأمر</span><span>الحالة</span>
                 </div>
-                <span style={{ color: '#6b7280' }}>{st.parent?.name ?? '—'}</span>
-                <span>
-                  <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '20px', background: st.status === 'approved' ? '#e1f5ee' : '#faeeda', color: st.status === 'approved' ? '#0f6e56' : '#854f0b' }}>
-                    {st.status === 'approved' ? 'مقبول' : 'انتظار'}
-                  </span>
-                </span>
+                {grade.students?.map((st, i) => (
+                  <div key={st.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', padding: '10px 16px', alignItems: 'center', fontSize: '12px', borderBottom: i < grade.students.length - 1 ? '0.5px solid #f3f4f6' : 'none' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#1a6b5a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '600' }}>
+                        {st.name?.charAt(0)}
+                      </div>
+                      <span style={{ fontWeight: '500', color: '#111' }}>{st.name}</span>
+                    </div>
+                    <span style={{ color: '#6b7280' }}>{st.parent?.name ?? '—'}</span>
+                    <span>
+                      <span style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '20px', background: st.status === 'approved' ? '#e1f5ee' : '#faeeda', color: st.status === 'approved' ? '#0f6e56' : '#854f0b' }}>
+                        {st.status === 'approved' ? 'مقبول' : 'انتظار'}
+                      </span>
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))
+            </div>
           )}
         </div>
       )}
@@ -282,7 +286,7 @@ export default function GradeDetail() {
               )}
 
               {/* Name + Type */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '14px' }}>
+              <div className="admin-form-2col" style={{ marginBottom: '14px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151' }}>اسم الحصة</label>
                   <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
@@ -321,7 +325,7 @@ export default function GradeDetail() {
                     <option value="isha">بعد العشاء</option>
                   </select>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div className="admin-form-2col admin-form-2col-gap-10">
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                       <label style={{ fontSize: '12px', color: '#6b7280' }}>من</label>
                       <input type="time" value={form.start_time} onChange={e => setForm({ ...form, start_time: e.target.value })}
@@ -352,7 +356,7 @@ export default function GradeDetail() {
               {/* Teachers */}
               <div style={{ marginBottom: '20px' }}>
                 <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151', display: 'block', marginBottom: '8px' }}>المعلمون</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+                <div className="admin-form-2col admin-form-2col-gap-6">
                   {teachers.map(t => {
                     const selected = form.teacher_ids.includes(t.id)
                     return (

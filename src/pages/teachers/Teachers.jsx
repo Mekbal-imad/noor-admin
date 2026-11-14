@@ -88,7 +88,7 @@ role: teacher.role ?? 'أساسي'
     <div style={{ direction: 'rtl' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '20px', fontWeight: '700', color: '#111', margin: 0 }}>المعلمون</h1>
           <p style={{ fontSize: '12px', color: '#6b7280', margin: '4px 0 0' }}>إدارة قائمة المعلمين</p>
@@ -100,8 +100,8 @@ role: teacher.role ?? 'أساسي'
       </div>
 
       {/* Search + Stats */}
-      <div style={{ display: 'flex', gap: '14px', marginBottom: '20px' }}>
-        <div style={{ flex: 1, background: 'white', borderRadius: '10px', border: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px' }}>
+      <div style={{ display: 'flex', gap: '14px', marginBottom: '20px', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: '180px', background: 'white', borderRadius: '10px', border: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px' }}>
           <i className="ti ti-search" style={{ color: '#9ca3af', fontSize: '16px' }} aria-hidden="true" />
           <input
             value={search} onChange={e => setSearch(e.target.value)}
@@ -118,10 +118,6 @@ role: teacher.role ?? 'أساسي'
 
       {/* Table */}
       <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr 1fr 1fr 100px', padding: '10px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280', borderBottom: '0.5px solid #e5e7eb' }}>
-          <span>المعلم</span><span>البريد الإلكتروني</span><span>الفصل</span><span>الدور</span><span>الجنس</span><span style={{ textAlign: 'center' }}>إجراءات</span>
-        </div>
-
         {loading ? (
           <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af' }}>
             <i className="ti ti-loader" style={{ fontSize: '32px', display: 'block', marginBottom: '8px' }} aria-hidden="true" />
@@ -133,44 +129,51 @@ role: teacher.role ?? 'أساسي'
             لا يوجد معلمون
           </div>
         ) : (
-          filtered.map((t, i) => (
-            <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr 1fr 1fr 100px', padding: '12px 16px', alignItems: 'center', borderBottom: i < filtered.length - 1 ? '0.5px solid #f3f4f6' : 'none', transition: 'background 0.15s' }}
-              onMouseEnter={e => e.currentTarget.style.background = '#fafafa'}
-              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: color(i), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '13px', fontWeight: '600', flexShrink: 0 }}>
-                  {initials(t.name)}
-                </div>
-                <div>
-                  <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111' }}>{t.name}</p>
-                  <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af' }}>{t.phone ?? '—'}</p>
-                </div>
+          <div className="admin-table-scroll">
+            <div className="admin-table-min-wide">
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr 1fr 1fr 100px', padding: '10px 16px', background: '#f9fafb', fontSize: '11px', color: '#6b7280', borderBottom: '0.5px solid #e5e7eb' }}>
+                <span>المعلم</span><span>البريد الإلكتروني</span><span>الفصل</span><span>الدور</span><span>الجنس</span><span style={{ textAlign: 'center' }}>إجراءات</span>
               </div>
+              {filtered.map((t, i) => (
+                <div key={t.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1fr 1fr 1fr 100px', padding: '12px 16px', alignItems: 'center', borderBottom: i < filtered.length - 1 ? '0.5px solid #f3f4f6' : 'none', transition: 'background 0.15s' }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#fafafa'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
 
-              <span style={{ fontSize: '12px', color: '#6b7280' }}>{t.email}</span>
-              <span style={{ fontSize: '12px', color: '#374151' }}>{t.specialization ?? '—'}</span>
-<span>
-  <span style={{ background: t.role === 'أساسي' ? '#e1f5ee' : '#faeeda', color: t.role === 'أساسي' ? '#0f6e56' : '#854f0b', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
-    {t.role ?? 'أساسي'}
-  </span>
-</span>
-              <span>
-                <span style={{ background: t.gender === 'male' ? '#e6f1fb' : '#fce7f3', color: t.gender === 'male' ? '#185fa5' : '#9d174d', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
-                  {GENDERS[t.gender]}
-                </span>
-              </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: color(i), display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '13px', fontWeight: '600', flexShrink: 0 }}>
+                      {initials(t.name)}
+                    </div>
+                    <div>
+                      <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111' }}>{t.name}</p>
+                      <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af' }}>{t.phone ?? '—'}</p>
+                    </div>
+                  </div>
 
-              <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
-                <button onClick={() => openEdit(t)} style={{ width: '30px', height: '30px', borderRadius: '7px', background: '#e6f1fb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#185fa5' }}>
-                  <i className="ti ti-edit" style={{ fontSize: '15px' }} aria-hidden="true" />
-                </button>
-                <button onClick={() => handleDelete(t.id)} disabled={deleting === t.id} style={{ width: '30px', height: '30px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }}>
-                  <i className={`ti ${deleting === t.id ? 'ti-loader' : 'ti-trash'}`} style={{ fontSize: '15px' }} aria-hidden="true" />
-                </button>
-              </div>
+                  <span style={{ fontSize: '12px', color: '#6b7280' }}>{t.email}</span>
+                  <span style={{ fontSize: '12px', color: '#374151' }}>{t.specialization ?? '—'}</span>
+                  <span>
+                    <span style={{ background: t.role === 'أساسي' ? '#e1f5ee' : '#faeeda', color: t.role === 'أساسي' ? '#0f6e56' : '#854f0b', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
+                      {t.role ?? 'أساسي'}
+                    </span>
+                  </span>
+                  <span>
+                    <span style={{ background: t.gender === 'male' ? '#e6f1fb' : '#fce7f3', color: t.gender === 'male' ? '#185fa5' : '#9d174d', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' }}>
+                      {GENDERS[t.gender]}
+                    </span>
+                  </span>
+
+                  <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                    <button onClick={() => openEdit(t)} style={{ width: '30px', height: '30px', borderRadius: '7px', background: '#e6f1fb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#185fa5' }}>
+                      <i className="ti ti-edit" style={{ fontSize: '15px' }} aria-hidden="true" />
+                    </button>
+                    <button onClick={() => handleDelete(t.id)} disabled={deleting === t.id} style={{ width: '30px', height: '30px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }}>
+                      <i className={`ti ${deleting === t.id ? 'ti-loader' : 'ti-trash'}`} style={{ fontSize: '15px' }} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))
+          </div>
         )}
       </div>
 
@@ -197,7 +200,7 @@ role: teacher.role ?? 'أساسي'
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="admin-form-2col">
                 {[
                   { label: 'الاسم الكامل', key: 'name',           type: 'text',     placeholder: 'أحمد محمد',         required: true  },
                   { label: 'البريد الإلكتروني', key: 'email',     type: 'email',    placeholder: 'ahmed@noor.com',    required: true  },

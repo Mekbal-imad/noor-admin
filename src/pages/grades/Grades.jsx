@@ -107,7 +107,7 @@ export default function Grades() {
     <div style={{ direction: 'rtl' }}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '20px', fontWeight: '700', color: '#111', margin: 0 }}>المراحل الدراسية</h1>
           <p style={{ fontSize: '12px', color: '#6b7280', margin: '4px 0 0' }}>إدارة المراحل وحصصها ومعلميها</p>
@@ -119,7 +119,7 @@ export default function Grades() {
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '12px', marginBottom: '20px' }}>
+      <div className="admin-stat-grid" style={{ marginBottom: '20px' }}>
         {[
           { label: 'إجمالي المراحل', value: counts.all,     bg: '#f3f4f6', color: '#374151', icon: 'ti-layout-grid' },
           { label: 'ابتدائي',        value: counts.primary, bg: '#e1f5ee', color: '#0f6e56', icon: 'ti-school'      },
@@ -139,7 +139,7 @@ export default function Grades() {
       </div>
 
       {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
         {[
           { key: 'all',     label: 'الكل'    },
           { key: 'primary', label: 'ابتدائي' },
@@ -166,7 +166,7 @@ export default function Grades() {
           لا توجد مراحل دراسية
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '14px' }}>
+        <div className="admin-card-grid-3">
           {filtered.map((grade) => (
             <div key={grade.id} style={{ background: 'white', borderRadius: '14px', border: '0.5px solid #e5e7eb', overflow: 'hidden', transition: 'box-shadow 0.2s', cursor: 'pointer' }}
               onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.08)'}
@@ -257,7 +257,7 @@ export default function Grades() {
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+              <div className="admin-form-2col" style={{ marginBottom: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151' }}>اسم المرحلة</label>
                   <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}
@@ -292,7 +292,7 @@ export default function Grades() {
                     {form.teacher_ids.length}/٢ تم الاختيار
                   </span>
                 </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', maxHeight: '160px', overflowY: 'auto' }}>
+                <div className="admin-form-2col admin-form-2col-gap-6" style={{ maxHeight: '160px', overflowY: 'auto' }}>
                   {teachers.map(t => {
                     const selected = form.teacher_ids.includes(t.id)
                     const disabled = !selected && form.teacher_ids.length >= 2

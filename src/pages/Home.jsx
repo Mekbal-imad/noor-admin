@@ -39,7 +39,7 @@ export default function Home() {
   return (
     <>
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: '14px', marginBottom: '20px' }}>
+      <div className="admin-stat-grid admin-stat-grid-gap-14" style={{ marginBottom: '20px' }}>
         {stats.map((st, i) => (
           <div key={i} style={{ background: 'white', borderRadius: '12px', padding: '16px', border: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', gap: '14px', direction: 'rtl' }}>
             <div style={{ width: '46px', height: '46px', borderRadius: '11px', background: st.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -58,7 +58,7 @@ export default function Home() {
       </div>
 
       {/* Row 2 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: '14px' }}>
+      <div className="admin-two-col">
 
         {/* Recent Students */}
         <div style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', overflow: 'hidden' }}>
@@ -66,22 +66,26 @@ export default function Home() {
             <span style={{ fontSize: '11px', color: '#1a6b5a', cursor: 'pointer' }} onClick={() => navigate('/students')}>عرض الكل</span>
             <span style={{ fontSize: '14px', fontWeight: '600', color: '#111' }}>آخر الطلاب المسجلين</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 80px 70px', padding: '8px 16px', background: '#f9fafb', direction: 'rtl', fontSize: '11px', color: '#6b7280' }}>
-            <span>الطالب</span><span>الفصل</span><span>الحالة</span><span>التاريخ</span>
-          </div>
-          {recentStudents.map((st, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 80px 70px', padding: '10px 16px', alignItems: 'center', direction: 'rtl', borderBottom: i < recentStudents.length - 1 ? '0.5px solid #f3f4f6' : 'none', fontSize: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '600', flexShrink: 0 }}>
-                  {st.initials}
-                </div>
-                <span style={{ color: '#111', fontWeight: '500' }}>{st.name}</span>
+          <div className="admin-table-scroll">
+            <div className="admin-table-min">
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 80px 70px', padding: '8px 16px', background: '#f9fafb', direction: 'rtl', fontSize: '11px', color: '#6b7280' }}>
+                <span>الطالب</span><span>الفصل</span><span>الحالة</span><span>التاريخ</span>
               </div>
-              <span style={{ color: '#6b7280' }}>{st.class}</span>
-              <span><span style={{ ...badgeStyle[st.statusClass], padding: '3px 8px', borderRadius: '20px', fontSize: '10px', fontWeight: '500' }}>{st.status}</span></span>
-              <span style={{ color: '#9ca3af' }}>{st.date}</span>
+              {recentStudents.map((st, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 80px 70px', padding: '10px 16px', alignItems: 'center', direction: 'rtl', borderBottom: i < recentStudents.length - 1 ? '0.5px solid #f3f4f6' : 'none', fontSize: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '600', flexShrink: 0 }}>
+                      {st.initials}
+                    </div>
+                    <span style={{ color: '#111', fontWeight: '500' }}>{st.name}</span>
+                  </div>
+                  <span style={{ color: '#6b7280' }}>{st.class}</span>
+                  <span><span style={{ ...badgeStyle[st.statusClass], padding: '3px 8px', borderRadius: '20px', fontSize: '10px', fontWeight: '500' }}>{st.status}</span></span>
+                  <span style={{ color: '#9ca3af' }}>{st.date}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
 
         {/* Right Column */}
