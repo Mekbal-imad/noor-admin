@@ -2,10 +2,17 @@ import { useState, useEffect } from 'react'
 import api from '../api/axios'
 
 const PERIODS = [
-  { key: 'week',  label: 'هذا الأسبوع' },
-  { key: 'month', label: 'هذا الشهر'   },
-  { key: 'year',  label: 'هذه السنة'   },
+  { key: 'week',   label: 'هذا الأسبوع' },
+  { key: 'month',  label: 'هذا الشهر'   },
+  { key: 'year',   label: 'هذه السنة'   },
+  { key: 'custom', label: 'مخصص'        },
 ]
+
+const PERIOD_LABELS = {
+  week:  'هذا الأسبوع',
+  month: 'هذا الشهر',
+  year:  'هذه السنة',
+}
 
 const LEVELS = {
   primary: { label: 'ابتدائي', color: '#0f6e56', bg: '#e1f5ee' },
@@ -19,14 +26,23 @@ export default function Stats() {
   const [selectedGrade, setSelectedGrade] = useState(null)
   const [gradeStats, setGradeStats]     = useState(null)
   const [period, setPeriod]             = useState('month')
+  const [fromDate, setFromDate]         = useState('')
+  const [toDate, setToDate]             = useState('')
   const [loading, setLoading]           = useState(true)
   const [loadingGrade, setLoadingGrade] = useState(false)
+
+  const customRangeValid = period === 'custom' && fromDate && toDate && fromDate <= toDate
 
   useEffect(() => { fetchOverview() }, [])
 
   useEffect(() => {
-    if (selectedGrade) fetchGradeStats(selectedGrade.id, period)
-  }, [period])
+    if (!selectedGrade) return
+    if (period === 'custom') {
+      if (customRangeValid) fetchGradeStats(selectedGrade.id, period, fromDate, toDate)
+      return
+    }
+    fetchGradeStats(selectedGrade.id, period)
+  }, [period, fromDate, toDate])
 
   const fetchOverview = async () => {
     try {
@@ -36,10 +52,12 @@ export default function Stats() {
     } catch { } finally { setLoading(false) }
   }
 
-  const fetchGradeStats = async (gradeId, p) => {
+  const fetchGradeStats = async (gradeId, p, from = fromDate, to = toDate) => {
+    if (p === 'custom' && (!from || !to || from > to)) return
     setLoadingGrade(true)
     try {
-      const res = await api.get(`/admin/stats/grades/${gradeId}`, { params: { period: p } })
+      const params = p === 'custom' ? { period: p, from, to } : { period: p }
+      const res = await api.get(`/admin/stats/grades/${gradeId}`, { params })
       setGradeStats(res.data)
     } catch { } finally { setLoadingGrade(false) }
   }
@@ -47,8 +65,26 @@ export default function Stats() {
   const selectGrade = (grade) => {
     setSelectedGrade(grade)
     setGradeStats(null)
-    fetchGradeStats(grade.id, period)
+    if (period === 'custom') {
+      if (fromDate && toDate && fromDate <= toDate) fetchGradeStats(grade.id, period, fromDate, toDate)
+    } else {
+      fetchGradeStats(grade.id, period)
+    }
   }
+
+  const periodLabel = period === 'custom' && fromDate && toDate
+    ? `من ${fromDate} إلى ${toDate}`
+    : (PERIOD_LABELS[period] ?? '')
+
+  const dailyChartLabel = period === 'custom' && fromDate && toDate
+    ? `الحضور من ${fromDate} إلى ${toDate}`
+    : period === 'week'
+      ? 'الحضور هذا الأسبوع'
+      : period === 'month'
+        ? 'الحضور هذا الشهر'
+        : period === 'year'
+          ? 'الحضور هذه السنة'
+          : 'الحضور'
 
   const StatCard = ({ label, value, icon, color, bg, sub }) => (
     <div style={{ background: 'white', borderRadius: '12px', padding: '16px', border: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -140,7 +176,7 @@ export default function Stats() {
       {selectedGrade && (
         <div>
           {/* Period Selector */}
-          <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', gap: '6px', marginBottom: period === 'custom' ? '10px' : '16px' }}>
             {PERIODS.map(p => (
               <button key={p.key} onClick={() => setPeriod(p.key)}
                 style={{ flex: 1, padding: '8px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '12px', fontWeight: period === p.key ? '700' : '400', background: period === p.key ? '#1a6b5a' : '#f3f4f6', color: period === p.key ? 'white' : '#6b7280' }}>
@@ -149,8 +185,46 @@ export default function Stats() {
             ))}
           </div>
 
+          {period === 'custom' && (
+            <div style={{
+              display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap',
+              background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', padding: '12px 14px',
+            }}>
+              <label style={{ flex: 1, minWidth: '140px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '11px', color: '#6b7280', fontWeight: '500' }}>من تاريخ</span>
+                <input
+                  type="date"
+                  value={fromDate}
+                  max={toDate || undefined}
+                  onChange={e => setFromDate(e.target.value)}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '0.5px solid #e5e7eb', fontSize: '13px', color: '#111', background: '#f9fafb' }}
+                />
+              </label>
+              <label style={{ flex: 1, minWidth: '140px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '11px', color: '#6b7280', fontWeight: '500' }}>إلى تاريخ</span>
+                <input
+                  type="date"
+                  value={toDate}
+                  min={fromDate || undefined}
+                  onChange={e => setToDate(e.target.value)}
+                  style={{ padding: '8px 10px', borderRadius: '8px', border: '0.5px solid #e5e7eb', fontSize: '13px', color: '#111', background: '#f9fafb' }}
+                />
+              </label>
+              {(!fromDate || !toDate) && (
+                <p style={{ width: '100%', margin: 0, fontSize: '11px', color: '#9ca3af' }}>اختر تاريخ البداية والنهاية لعرض الإحصائيات</p>
+              )}
+              {fromDate && toDate && fromDate > toDate && (
+                <p style={{ width: '100%', margin: 0, fontSize: '11px', color: '#a32d2d' }}>تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو مساوياً له</p>
+              )}
+            </div>
+          )}
+
           {loadingGrade ? (
             <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af' }}>جاري التحميل...</div>
+          ) : period === 'custom' && !customRangeValid ? (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#9ca3af', fontSize: '13px' }}>
+              حدد الفترة المخصصة لعرض الإحصائيات
+            </div>
           ) : gradeStats && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
@@ -183,7 +257,7 @@ export default function Stats() {
                 }}>
                   <div>
                     <p style={{ margin: 0, fontSize: '12px', color: '#0f6e56', fontWeight: '500' }}>
-                      متوسط الحضور {period === 'week' ? 'هذا الأسبوع' : period === 'month' ? 'هذا الشهر' : 'هذه السنة'}
+                      متوسط الحضور {periodLabel}
                     </p>
                     <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#6b7280' }}>
                       متوسط عدد الطلاب الحاضرين لكل حصة
@@ -198,7 +272,7 @@ export default function Stats() {
                 </div>
 
                 {/* Daily Chart */}
-                <p style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px' }}>الحضور آخر 7 أيام</p>
+                <p style={{ fontSize: '12px', color: '#6b7280', marginBottom: '8px' }}>{dailyChartLabel}</p>
                 <BarChart data={gradeStats.attendance.daily} />
                 <div style={{ display: 'flex', gap: '12px', marginTop: '8px', fontSize: '10px', color: '#9ca3af' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
