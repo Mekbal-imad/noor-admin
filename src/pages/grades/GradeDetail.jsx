@@ -13,6 +13,19 @@ const emptyClass = {
   days: [], teacher_ids: []
 }
 
+const toHM = (t) => (t ? String(t).slice(0, 5) : '')
+
+const classToForm = (cls) => ({
+  name: cls.name ?? '',
+  type: cls.type ?? 'قرآن',
+  time_type: cls.time_type ?? 'prayer',
+  prayer_time: cls.prayer_time ?? 'asr',
+  start_time: toHM(cls.start_time),
+  end_time: toHM(cls.end_time),
+  days: cls.days ? String(cls.days).split(',').filter(Boolean) : [],
+  teacher_ids: cls.teachers?.map(t => t.id) ?? [],
+})
+
 export default function GradeDetail() {
   const { id }                    = useParams()
   const navigate                  = useNavigate()
@@ -20,8 +33,10 @@ export default function GradeDetail() {
   const [teachers, setTeachers]   = useState([])
   const [loading, setLoading]     = useState(true)
   const [showModal, setShowModal] = useState(false)
+  const [editingId, setEditingId] = useState(null)
   const [form, setForm]           = useState(emptyClass)
   const [saving, setSaving]       = useState(false)
+  const [togglingId, setTogglingId] = useState(null)
   const [error, setError]         = useState('')
   const [activeTab, setActiveTab] = useState('classes')
 
@@ -40,6 +55,20 @@ export default function GradeDetail() {
       const res = await api.get('/admin/teachers')
       setTeachers(res.data)
     } catch { }
+  }
+
+  const openCreate = () => {
+    setEditingId(null)
+    setForm(emptyClass)
+    setError('')
+    setShowModal(true)
+  }
+
+  const openEdit = (cls) => {
+    setEditingId(cls.id)
+    setForm(classToForm(cls))
+    setError('')
+    setShowModal(true)
   }
 
   const toggleDay = (day) => {
@@ -64,17 +93,34 @@ export default function GradeDetail() {
     e.preventDefault()
     setSaving(true)
     setError('')
+    const payload = {
+      ...form,
+      days: form.days.join(','),
+      start_time: form.time_type === 'specific' ? form.start_time || null : null,
+      end_time: form.time_type === 'specific' ? form.end_time || null : null,
+      prayer_time: form.time_type === 'prayer' ? form.prayer_time : null,
+    }
     try {
-      await api.post(`/admin/grades/${id}/classes`, {
-        ...form,
-        days: form.days.join(',')
-      })
+      if (editingId) {
+        await api.put(`/admin/classes/${editingId}`, payload)
+      } else {
+        await api.post(`/admin/grades/${id}/classes`, payload)
+      }
       setShowModal(false)
+      setEditingId(null)
       setForm(emptyClass)
       fetchGrade()
     } catch (err) {
       setError(err.response?.data?.message ?? 'حدث خطأ، حاول مجدداً')
     } finally { setSaving(false) }
+  }
+
+  const handleToggleActive = async (cls) => {
+    setTogglingId(cls.id)
+    try {
+      await api.put(`/admin/classes/${cls.id}`, { is_active: !cls.is_active })
+      await fetchGrade()
+    } catch { } finally { setTogglingId(null) }
   }
 
   const handleDeleteClass = async (classId) => {
@@ -171,7 +217,7 @@ export default function GradeDetail() {
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
             <p style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: '#374151' }}>حصص {grade.name}</p>
-            <button onClick={() => { setForm(emptyClass); setError(''); setShowModal(true) }}
+            <button onClick={openCreate}
               style={{ background: '#1a6b5a', color: 'white', border: 'none', borderRadius: '8px', padding: '8px 16px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <i className="ti ti-plus" aria-hidden="true" />
               إضافة حصة
@@ -185,49 +231,80 @@ export default function GradeDetail() {
             </div>
           ) : (
             <div className="admin-grid-2">
-              {grade.classes?.map(cls => (
-                <div key={cls.id} style={{ background: 'white', borderRadius: '12px', border: '0.5px solid #e5e7eb', padding: '16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#e1f5ee', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <i className="ti ti-book" style={{ fontSize: '18px', color: '#0f6e56' }} aria-hidden="true" />
+              {grade.classes?.map(cls => {
+                const active = cls.is_active !== false
+                return (
+                  <div key={cls.id} style={{
+                    background: active ? 'white' : '#f9fafb',
+                    borderRadius: '12px',
+                    border: `0.5px solid ${active ? '#e5e7eb' : '#e5e7eb'}`,
+                    padding: '16px',
+                    opacity: active ? 1 : 0.85,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: active ? '#e1f5ee' : '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <i className="ti ti-book" style={{ fontSize: '18px', color: active ? '#0f6e56' : '#9ca3af' }} aria-hidden="true" />
+                        </div>
+                        <div>
+                          <p style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: '#111' }}>{cls.name}</p>
+                          <div style={{ display: 'flex', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '11px', background: '#e1f5ee', color: '#0f6e56', padding: '2px 8px', borderRadius: '20px' }}>{cls.type}</span>
+                            {!active && (
+                              <span style={{ fontSize: '11px', background: '#f3f4f6', color: '#6b7280', padding: '2px 8px', borderRadius: '20px' }}>متوقفة</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <p style={{ margin: 0, fontSize: '14px', fontWeight: '600', color: '#111' }}>{cls.name}</p>
-                        <span style={{ fontSize: '11px', background: '#e1f5ee', color: '#0f6e56', padding: '2px 8px', borderRadius: '20px' }}>{cls.type}</span>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          onClick={() => openEdit(cls)}
+                          title="تعديل"
+                          style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#e6f1fb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#185fa5' }}
+                        >
+                          <i className="ti ti-edit" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        </button>
+                        <button
+                          onClick={() => handleToggleActive(cls)}
+                          disabled={togglingId === cls.id}
+                          title={active ? 'إيقاف الحصة' : 'تفعيل الحصة'}
+                          style={{ width: '28px', height: '28px', borderRadius: '7px', background: active ? '#faeeda' : '#e1f5ee', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: active ? '#854f0b' : '#0f6e56' }}
+                        >
+                          <i className={`ti ${active ? 'ti-player-pause' : 'ti-player-play'}`} style={{ fontSize: '14px' }} aria-hidden="true" />
+                        </button>
+                        <button onClick={() => handleDeleteClass(cls.id)} style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }}>
+                          <i className="ti ti-trash" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
-                    <button onClick={() => handleDeleteClass(cls.id)} style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#fcebeb', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a32d2d' }}>
-                      <i className="ti ti-trash" style={{ fontSize: '14px' }} aria-hidden="true" />
-                    </button>
-                  </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
-                      <i className="ti ti-clock" style={{ fontSize: '14px' }} aria-hidden="true" />
-                      {cls.time_type === 'prayer'
-                        ? PRAYER_LABELS[cls.prayer_time]
-                        : `${cls.start_time} — ${cls.end_time}`}
-                    </div>
-                    {cls.days && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
-                        <i className="ti ti-calendar" style={{ fontSize: '14px' }} aria-hidden="true" />
-                        {cls.days}
+                        <i className="ti ti-clock" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        {cls.time_type === 'prayer'
+                          ? PRAYER_LABELS[cls.prayer_time]
+                          : `${toHM(cls.start_time)} — ${toHM(cls.end_time)}`}
                       </div>
-                    )}
-                    {cls.teachers?.length > 0 && (
+                      {cls.days && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
+                          <i className="ti ti-calendar" style={{ fontSize: '14px' }} aria-hidden="true" />
+                          {cls.days}
+                        </div>
+                      )}
+                      {cls.teachers?.length > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
+                          <i className="ti ti-user" style={{ fontSize: '14px' }} aria-hidden="true" />
+                          {cls.teachers.map(t => t.name).join(' — ')}
+                        </div>
+                      )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
-                        <i className="ti ti-user" style={{ fontSize: '14px' }} aria-hidden="true" />
-                        {cls.teachers.map(t => t.name).join(' — ')}
+                        <i className="ti ti-users" style={{ fontSize: '14px' }} aria-hidden="true" />
+                        {cls.students_count ?? 0} طالب مسجل
                       </div>
-                    )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280' }}>
-                      <i className="ti ti-users" style={{ fontSize: '14px' }} aria-hidden="true" />
-                      {cls.students_count ?? 0} طالب مسجل
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </div>
@@ -266,13 +343,15 @@ export default function GradeDetail() {
         </div>
       )}
 
-      {/* Add Class Modal */}
+      {/* Add / Edit Class Modal */}
       {showModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
           <div style={{ background: 'white', borderRadius: '16px', width: '540px', maxWidth: '95vw', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }}>
 
             <div style={{ padding: '16px 20px', borderBottom: '0.5px solid #e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'rtl', position: 'sticky', top: 0, background: 'white', zIndex: 1 }}>
-              <span style={{ fontSize: '15px', fontWeight: '600', color: '#111' }}>إضافة حصة جديدة — {grade.name}</span>
+              <span style={{ fontSize: '15px', fontWeight: '600', color: '#111' }}>
+                {editingId ? `تعديل الحصة — ${grade.name}` : `إضافة حصة جديدة — ${grade.name}`}
+              </span>
               <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', fontSize: '20px' }}>
                 <i className="ti ti-x" aria-hidden="true" />
               </button>
@@ -285,7 +364,6 @@ export default function GradeDetail() {
                 </div>
               )}
 
-              {/* Name + Type */}
               <div className="admin-form-2col" style={{ marginBottom: '14px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151' }}>اسم الحصة</label>
@@ -302,7 +380,6 @@ export default function GradeDetail() {
                 </div>
               </div>
 
-              {/* Time Type */}
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151', display: 'block', marginBottom: '8px' }}>وقت الحصة</label>
                 <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
@@ -340,7 +417,6 @@ export default function GradeDetail() {
                 )}
               </div>
 
-              {/* Days */}
               <div style={{ marginBottom: '14px' }}>
                 <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151', display: 'block', marginBottom: '8px' }}>أيام الحصة</label>
                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -353,7 +429,6 @@ export default function GradeDetail() {
                 </div>
               </div>
 
-              {/* Teachers */}
               <div style={{ marginBottom: '20px' }}>
                 <label style={{ fontSize: '12px', fontWeight: '500', color: '#374151', display: 'block', marginBottom: '8px' }}>المعلمون</label>
                 <div className="admin-form-2col admin-form-2col-gap-6">
@@ -373,7 +448,7 @@ export default function GradeDetail() {
 
               <div style={{ display: 'flex', gap: '10px' }}>
                 <button type="submit" disabled={saving} style={{ background: '#1a6b5a', color: 'white', border: 'none', borderRadius: '9px', padding: '10px 24px', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
-                  {saving ? 'جاري الحفظ...' : 'إضافة الحصة'}
+                  {saving ? 'جاري الحفظ...' : (editingId ? 'حفظ التعديلات' : 'إضافة الحصة')}
                 </button>
                 <button type="button" onClick={() => setShowModal(false)} style={{ background: '#f3f4f6', color: '#374151', border: 'none', borderRadius: '9px', padding: '10px 20px', fontSize: '13px', cursor: 'pointer' }}>
                   إلغاء
