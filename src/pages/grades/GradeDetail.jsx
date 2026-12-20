@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../../api/axios'
 
-const PRAYER_LABELS = { asr: 'بعد العصر', maghrib: 'بعد المغرب', isha: 'بعد العشاء' }
+const PRAYER_LABELS = { fajr: 'بعد الصبح', asr: 'بعد العصر', maghrib: 'بعد المغرب', isha: 'بعد العشاء' }
 const CLASS_TYPES   = ['قرآن', 'سيرة', 'آداب', 'عقيدة', 'موضوع', 'مسابقة']
 const DAYS          = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 const LEVELS        = { primary: 'ابتدائي', middle: 'متوسط', high: 'ثانوي' }
@@ -397,6 +397,7 @@ export default function GradeDetail() {
                 {form.time_type === 'prayer' ? (
                   <select value={form.prayer_time} onChange={e => setForm({ ...form, prayer_time: e.target.value })}
                     style={{ width: '100%', border: '0.5px solid #e5e7eb', borderRadius: '8px', padding: '9px 12px', fontSize: '13px', outline: 'none', textAlign: 'right', background: '#fafafa' }}>
+                    <option value="fajr">بعد الصبح</option>
                     <option value="asr">بعد العصر</option>
                     <option value="maghrib">بعد المغرب</option>
                     <option value="isha">بعد العشاء</option>
